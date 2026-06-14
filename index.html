@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymPro Manager — Le logiciel tout-en-un pour piloter votre salle de sport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   GYMPRO MANAGER — MARKETING SITE
+   Design tokens
+   Ink:    #14171A   (anthracite, quasi noir du logo)
+   Paper:  #F4F0E9   (fond chaud, gris-beige)
+   Red:    #C8202F   (rouge signature du logo)
+   Red Deep: #8E1622 (rouge profond, dégradés)
+   Steel:  #5B6168   (texte secondaire)
+   Line:   #E1DCD2   (séparateurs hairline)
+   Display: Anton (impact, façon panneaux de salle)
+   Body:    Inter
+   Mono:    JetBrains Mono (specs / codes)
+   ============================================================ */
+
+:root{
+  --ink:#14171A;
+  --ink-soft:#2A2E33;
+  --paper:#F4F0E9;
+  --paper-deep:#ECE6DC;
+  --red:#C8202F;
+  --red-deep:#8E1622;
+  --red-glow: rgba(200,32,47,.18);
+  --steel:#5B6168;
+  --steel-soft:#8A8F95;
+  --line:#E1DCD2;
+  --line-strong:#D2CCC0;
+  --white:#FFFFFF;
+  --radius-s:6px;
+  --radius-m:14px;
+  --radius-l:28px;
+  --shadow-card: 0 1px 2px rgba(20,23,26,.04), 0 12px 32px -16px rgba(20,23,26,.18);
+  --shadow-lift: 0 24px 60px -24px rgba(20,23,26,.35);
+  --ease: cubic-bezier(.22,.61,.36,1);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Inter', system-ui, sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  font-size:16px;
+}
+img{max-width:100%; display:block;}
+
+.display{
+  font-family:'Anton', 'Inter', sans-serif;
+  font-weight:400;
+  text-transform:uppercase;
+  letter-spacing:.01em;
+  line-height:.98;
+}
+.mono{
+  font-family:'JetBrains Mono', monospace;
+}
+
+a{color:inherit;}
+.container{
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 32px;
+}
+
+@media (max-width: 720px){
+  .container{padding:0 20px;}
+}
+
+/* ----------------------------------------------------------
+   Reduced motion
+---------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+}
+
+/* ----------------------------------------------------------
+   Top bar
+---------------------------------------------------------- */
+.topbar{
+  position:sticky; top:0; z-index:100;
+  background:rgba(244,240,233,.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 32px;
+  max-width:1280px; margin:0 auto;
+}
+.brand{
+  display:flex; align-items:center; gap:10px;
+  text-decoration:none;
+}
+.brand img{height:38px; width:auto;}
+.brand-name{
+  font-family:'Anton', sans-serif;
+  font-size:19px;
+  letter-spacing:.04em;
+  color:var(--ink);
+}
+.brand-name span{color:var(--red);}
+
+.nav-links{
+  display:flex; gap:30px; align-items:center;
+  font-size:14px; font-weight:600;
+}
+.nav-links a{
+  text-decoration:none; color:var(--ink-soft);
+  position:relative; padding:6px 0;
+  transition:color .2s var(--ease);
+}
+.nav-links a:hover{color:var(--red);}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:0;
+  width:0%; height:2px; background:var(--red);
+  transition:width .25s var(--ease);
+}
+.nav-links a:hover::after{width:100%;}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-weight:700; font-size:14px;
+  border-radius:999px;
+  padding:12px 26px;
+  text-decoration:none;
+  border:1.5px solid transparent;
+  cursor:pointer;
+  transition:transform .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+  white-space:nowrap;
+}
+.btn-primary{
+  background:var(--red); color:var(--white);
+  box-shadow:0 8px 22px -8px var(--red-glow);
+}
+.btn-primary:hover{
+  background:var(--red-deep);
+  transform:translateY(-2px);
+  box-shadow:0 14px 28px -10px rgba(200,32,47,.35);
+}
+.btn-ghost{
+  background:transparent; color:var(--ink); border-color:var(--line-strong);
+}
+.btn-ghost:hover{
+  border-color:var(--ink); transform:translateY(-2px);
+}
+.btn-dark{
+  background:var(--ink); color:var(--paper);
+}
+.btn-dark:hover{
+  background:#000; transform:translateY(-2px);
+}
+.btn-sm{padding:9px 18px; font-size:13px;}
+
+.nav-cta{display:flex; gap:12px; align-items:center;}
+.burger{display:none;}
+
+@media (max-width: 900px){
+  .nav-links{display:none;}
+  .nav-cta .btn-ghost{display:none;}
+}
+
+/* ----------------------------------------------------------
+   HERO — Scoreboard
+---------------------------------------------------------- */
+.hero{
+  position:relative;
+  padding:96px 0 60px;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';
+  position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 85% 8%, rgba(200,32,47,.10), transparent 45%),
+    radial-gradient(circle at 8% 90%, rgba(20,23,26,.05), transparent 40%);
+  pointer-events:none;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap:64px;
+  align-items:center;
+  position:relative; z-index:1;
+}
+@media (max-width: 980px){
+  .hero-grid{grid-template-columns:1fr; gap:48px;}
+}
+
+.eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:12px; font-weight:800; letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--red-deep);
+  background:#fff;
+  border:1px solid var(--line-strong);
+  border-radius:999px;
+  padding:7px 16px 7px 10px;
+  margin-bottom:26px;
+}
+.eyebrow .dot{
+  width:8px; height:8px; border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 0 4px var(--red-glow);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 4px var(--red-glow);}
+  50%{box-shadow:0 0 0 8px transparent;}
+}
+
+.hero h1{
+  font-size:clamp(48px, 7.5vw, 92px);
+  color:var(--ink);
+  margin-bottom:22px;
+}
+.hero h1 .accent{
+  color:var(--red);
+  -webkit-text-stroke: 0px;
+}
+.hero h1 .outline{
+  color:transparent;
+  -webkit-text-stroke:2px var(--ink);
+  paint-order: stroke fill;
+}
+@media (max-width: 600px){
+  .hero h1 .outline{-webkit-text-stroke:1.4px var(--ink);}
+}
+
+.hero-sub{
+  font-size:18px; color:var(--steel);
+  max-width:540px;
+  margin-bottom:36px;
+}
+.hero-actions{
+  display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+  margin-bottom:48px;
+}
+.hero-note{
+  font-size:13px; color:var(--steel-soft); font-weight:600;
+}
+
+/* Scoreboard panel */
+.scoreboard{
+  position:relative;
+  background:var(--ink);
+  border-radius:var(--radius-l);
+  padding:28px;
+  color:var(--paper);
+  box-shadow:var(--shadow-lift);
+  transform:rotate(1.2deg);
+}
+.scoreboard::before{
+  content:'';
+  position:absolute; top:18px; left:18px; right:18px; bottom:18px;
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:calc(var(--radius-l) - 10px);
+  pointer-events:none;
+}
+.scoreboard-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:18px; margin-bottom:18px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.scoreboard-head .tag{
+  font-size:11px; font-weight:800; letter-spacing:.2em;
+  text-transform:uppercase; color:rgba(244,240,233,.5);
+}
+.scoreboard-head .live{
+  display:flex; align-items:center; gap:7px;
+  font-size:11px; font-weight:800; letter-spacing:.14em;
+  text-transform:uppercase; color:#7CD992;
+}
+.scoreboard-head .live .dot{
+  width:7px; height:7px; border-radius:50%; background:#7CD992;
+  animation:pulse-green 2s ease-in-out infinite;
+}
+@keyframes pulse-green{
+  0%,100%{box-shadow:0 0 0 0 rgba(124,217,146,.5);}
+  50%{box-shadow:0 0 0 6px rgba(124,217,146,0);}
+}
+
+.scoreboard-grid{
+  display:grid; grid-template-columns: repeat(2, 1fr);
+  gap:14px;
+}
+.score-cell{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--radius-m);
+  padding:18px 16px;
+}
+.score-cell .num{
+  font-family:'Anton', sans-serif;
+  font-size:44px; line-height:1;
+  color:var(--white);
+  display:flex; align-items:baseline; gap:4px;
+}
+.score-cell .num .unit{
+  font-family:'Inter', sans-serif;
+  font-size:16px; font-weight:700;
+  color:var(--red);
+}
+.score-cell .label{
+  margin-top:6px;
+  font-size:12px; font-weight:600;
+  color:rgba(244,240,233,.55);
+  text-transform:uppercase; letter-spacing:.08em;
+}
+.score-cell.wide{grid-column:1 / -1;}
+.score-cell.accent{
+  background:linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+  border-color:transparent;
+}
+.score-cell.accent .label{color:rgba(255,255,255,.75);}
+.score-cell.accent .num{color:#fff;}
+.score-cell.accent .num .unit{color:rgba(255,255,255,.8);}
+
+.scoreboard-foot{
+  margin-top:18px; padding-top:16px;
+  border-top:1px solid rgba(255,255,255,.1);
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:12px; color:rgba(244,240,233,.45);
+}
+.scoreboard-foot .mono{letter-spacing:.05em;}
+
+/* ----------------------------------------------------------
+   Marquee strip
+---------------------------------------------------------- */
+.marquee{
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  background:var(--white);
+  overflow:hidden;
+  padding:14px 0;
+}
+.marquee-track{
+  display:flex; gap:48px; white-space:nowrap;
+  animation:scroll-left 32s linear infinite;
+  width:max-content;
+}
+.marquee:hover .marquee-track{animation-play-state:paused;}
+@keyframes scroll-left{
+  from{transform:translateX(0);}
+  to{transform:translateX(-50%);}
+}
+.marquee-item{
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; font-weight:700; letter-spacing:.04em;
+  color:var(--steel); text-transform:uppercase;
+}
+.marquee-item .sep{color:var(--line-strong); font-weight:400;}
+
+/* ----------------------------------------------------------
+   Section heads
+---------------------------------------------------------- */
+.section{padding:110px 0;}
+.section.tight{padding:80px 0;}
+.section-head{
+  max-width:760px; margin-bottom:64px;
+}
+.section-tag{
+  font-size:12px; font-weight:800; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--red);
+  margin-bottom:14px;
+  display:flex; align-items:center; gap:10px;
+}
+.section-tag::before{
+  content:''; display:block; width:28px; height:2px; background:var(--red);
+}
+.section-head h2{
+  font-size:clamp(34px, 5vw, 58px);
+  color:var(--ink);
+  margin-bottom:18px;
+}
+.section-head p{
+  font-size:17px; color:var(--steel); max-width:620px;
+}
+.section-head.center{
+  margin-left:auto; margin-right:auto; text-align:center;
+}
+.section-head.center .section-tag{justify-content:center;}
+.section-head.center .section-tag::before{display:none;}
+.section-head.center p{margin-left:auto; margin-right:auto;}
+
+.alt-bg{background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+.dark-bg{background:var(--ink); color:var(--paper);}
+.dark-bg .steel-on-dark{color:rgba(244,240,233,.55);}
+
+/* ----------------------------------------------------------
+   How it works / process
+---------------------------------------------------------- */
+.process{
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:0;
+  border:1px solid var(--line);
+  border-radius:var(--radius-l);
+  overflow:hidden;
+  background:var(--white);
+}
+@media (max-width: 980px){
+  .process{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width: 600px){
+  .process{grid-template-columns:1fr;}
+}
+.process-step{
+  padding:38px 30px;
+  border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  position:relative;
+}
+.process-step:nth-child(4){border-right:none;}
+@media (max-width: 980px){
+  .process-step:nth-child(2){border-right:none;}
+  .process-step:nth-child(4){border-right:none; border-bottom:none;}
+  .process-step:nth-child(3){border-bottom:none;}
+}
+@media (max-width: 600px){
+  .process-step{border-right:none !important;}
+  .process-step:last-child{border-bottom:none;}
+}
+.process-step .step-num{
+  font-family:'Anton', sans-serif;
+  font-size:42px; color:var(--line-strong);
+  margin-bottom:18px;
+  transition:color .3s var(--ease);
+}
+.process-step:hover .step-num{color:var(--red);}
+.process-step h3{
+  font-size:18px; font-weight:800; margin-bottom:10px;
+}
+.process-step p{font-size:14px; color:var(--steel);}
+
+/* ----------------------------------------------------------
+   Modules grid — "Stations"
+---------------------------------------------------------- */
+.module-groups{
+  display:flex; flex-direction:column; gap:64px;
+}
+.module-group-head{
+  display:flex; align-items:baseline; gap:18px; margin-bottom:28px;
+  flex-wrap:wrap;
+}
+.module-group-head h3{
+  font-family:'Anton', sans-serif;
+  font-size:28px; letter-spacing:.02em;
+  color:var(--ink);
+}
+.module-group-head .group-count{
+  font-size:12px; font-weight:800; color:var(--steel-soft);
+  letter-spacing:.1em; text-transform:uppercase;
+  background:var(--paper-deep);
+  border:1px solid var(--line);
+  padding:5px 12px; border-radius:999px;
+}
+.module-group-line{
+  flex:1; height:1px; background:var(--line); min-width:40px;
+}
+
+.module-grid{
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;
+}
+@media (max-width: 980px){.module-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width: 640px){.module-grid{grid-template-columns:1fr;}}
+
+.module-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius-m);
+  padding:26px;
+  transition:transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease);
+  position:relative;
+  display:flex; flex-direction:column;
+}
+.module-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-card);
+  border-color:var(--line-strong);
+}
+.module-card .module-top{
+  display:flex; align-items:flex-start; justify-content:space-between;
+  margin-bottom:16px;
+}
+.module-card .module-icon{
+  width:46px; height:46px;
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--paper);
+  border:1px solid var(--line);
+  flex-shrink:0;
+}
+.module-card .module-icon svg{width:22px; height:22px; stroke:var(--ink); fill:none; stroke-width:1.8;}
+.module-card:hover .module-icon{background:var(--red); border-color:var(--red);}
+.module-card:hover .module-icon svg{stroke:#fff;}
+
+.module-card .module-id{
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px; font-weight:700;
+  color:var(--line-strong);
+  letter-spacing:.05em;
+}
+.module-card h4{
+  font-size:17px; font-weight:800; margin-bottom:8px;
+  letter-spacing:-.01em;
+}
+.module-card p{
+  font-size:13.5px; color:var(--steel);
+  flex-grow:1;
+}
+.module-card .module-tags{
+  margin-top:16px; padding-top:14px;
+  border-top:1px solid var(--line);
+  display:flex; flex-wrap:wrap; gap:6px;
+}
+.module-card .module-tags span{
+  font-size:11px; font-weight:700;
+  color:var(--steel);
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:4px 10px;
+}
+
+/* ----------------------------------------------------------
+   Feature spotlight (alternating)
+---------------------------------------------------------- */
+.spotlight{
+  display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:center;
+}
+.spotlight:not(:last-child){margin-bottom:120px;}
+.spotlight.reverse > *:first-child{order:2;}
+@media (max-width: 900px){
+  .spotlight{grid-template-columns:1fr; gap:36px;}
+  .spotlight.reverse > *:first-child{order:0;}
+  .spotlight:not(:last-child){margin-bottom:72px;}
+}
+.spotlight-num{
+  font-family:'Anton', sans-serif;
+  font-size:15px; letter-spacing:.3em;
+  color:var(--red); margin-bottom:18px;
+}
+.spotlight h3{
+  font-size:clamp(28px, 4vw, 42px);
+  margin-bottom:18px;
+}
+.spotlight p{
+  font-size:16px; color:var(--steel); margin-bottom:22px;
+  max-width:480px;
+}
+.spotlight ul{list-style:none;}
+.spotlight li{
+  display:flex; align-items:flex-start; gap:12px;
+  font-size:14.5px; color:var(--ink-soft);
+  padding:10px 0;
+  border-top:1px solid var(--line);
+}
+.spotlight li:first-child{border-top:none;}
+.spotlight li svg{
+  flex-shrink:0; width:18px; height:18px; margin-top:1px;
+  stroke:var(--red); fill:none; stroke-width:2.4;
+}
+
+.visual-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius-l);
+  padding:8px;
+  box-shadow:var(--shadow-card);
+}
+.visual-card-inner{
+  background:var(--paper);
+  border-radius:calc(var(--radius-l) - 8px);
+  padding:28px;
+  min-height:320px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.fake-window-head{
+  display:flex; align-items:center; gap:8px; margin-bottom:10px;
+}
+.fake-window-head span{
+  width:10px; height:10px; border-radius:50%;
+  background:var(--line-strong);
+}
+.fake-row{
+  display:flex; align-items:center; justify-content:space-between;
+  background:#fff; border:1px solid var(--line);
+  border-radius:10px; padding:14px 16px;
+}
+.fake-row .fake-left{display:flex; align-items:center; gap:12px;}
+.fake-avatar{
+  width:34px; height:34px; border-radius:8px;
+  background:var(--paper-deep);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800; color:var(--steel);
+}
+.fake-name{font-size:13.5px; font-weight:700;}
+.fake-sub{font-size:11.5px; color:var(--steel-soft);}
+.fake-badge{
+  font-size:11px; font-weight:800; letter-spacing:.05em;
+  padding:5px 12px; border-radius:999px;
+  text-transform:uppercase;
+}
+.fake-badge.green{background:#E7F5EC; color:#1F7A4D;}
+.fake-badge.amber{background:#FBF0DD; color:#A8631A;}
+.fake-badge.red{background:#FBE7E8; color:var(--red-deep);}
+
+.bar-chart{
+  display:flex; align-items:flex-end; gap:10px; height:120px;
+  padding:0 6px;
+}
+.bar-chart .bar{
+  flex:1; border-radius:6px 6px 2px 2px;
+  background:linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
+  position:relative;
+}
+.bar-chart .bar.alt{background:var(--ink);}
+.bar-chart .bar span{
+  position:absolute; top:-22px; left:0; right:0; text-align:center;
+  font-size:11px; font-weight:800; color:var(--steel);
+}
+
+.calendar-grid{
+  display:grid; grid-template-columns:repeat(7,1fr); gap:6px;
+}
+.calendar-grid .cal-cell{
+  aspect-ratio:1; border-radius:6px;
+  background:#fff; border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:var(--steel-soft);
+}
+.calendar-grid .cal-cell.busy{background:var(--red); color:#fff; border-color:var(--red);}
+.calendar-grid .cal-cell.mid{background:var(--paper-deep); color:var(--ink-soft);}
+
+/* ----------------------------------------------------------
+   Guide / onboarding
+---------------------------------------------------------- */
+.guide-list{
+  display:flex; flex-direction:column;
+}
+.guide-item{
+  display:grid; grid-template-columns:90px 1fr;
+  gap:28px;
+  padding:36px 0;
+  border-top:1px solid var(--line);
+  align-items:flex-start;
+}
+.guide-item:first-child{border-top:none;}
+@media (max-width: 720px){
+  .guide-item{grid-template-columns:56px 1fr; gap:18px;}
+}
+.guide-num{
+  font-family:'Anton', sans-serif;
+  font-size:48px; color:var(--line-strong);
+  transition:color .3s var(--ease);
+}
+@media (max-width: 720px){.guide-num{font-size:34px;}}
+.guide-item:hover .guide-num{color:var(--red);}
+.guide-body h4{
+  font-size:20px; font-weight:800; margin-bottom:8px;
+}
+.guide-body p{
+  font-size:14.5px; color:var(--steel); max-width:680px; margin-bottom:14px;
+}
+.guide-meta{
+  display:flex; gap:10px; flex-wrap:wrap;
+}
+.guide-meta span{
+  font-size:11.5px; font-weight:700;
+  color:var(--steel);
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:999px; padding:5px 12px;
+}
+.guide-meta span.path{
+  font-family:'JetBrains Mono', monospace;
+  color:var(--red-deep); background:var(--red-glow);
+  border-color:transparent;
+}
+
+/* ----------------------------------------------------------
+   Plans / pricing
+---------------------------------------------------------- */
+.plans{
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:24px;
+  align-items:stretch;
+}
+@media (max-width: 980px){.plans{grid-template-columns:1fr; max-width:480px; margin:0 auto;}}
+
+.plan-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius-l);
+  padding:34px 30px;
+  display:flex; flex-direction:column;
+  transition:transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.plan-card:hover{transform:translateY(-6px); box-shadow:var(--shadow-card);}
+.plan-card.featured{
+  background:var(--ink); color:var(--paper);
+  position:relative; overflow:hidden;
+  border-color:var(--ink);
+}
+.plan-card.featured::before{
+  content:'';
+  position:absolute; top:-60%; right:-30%; width:260px; height:260px;
+  background:radial-gradient(circle, rgba(200,32,47,.35), transparent 70%);
+}
+.plan-tag{
+  font-size:12px; font-weight:800; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--red);
+  margin-bottom:18px;
+}
+.plan-card.featured .plan-tag{color:#FF8A8F;}
+.plan-card h3{font-size:22px; font-weight:800; margin-bottom:6px;}
+.plan-card .plan-audience{
+  font-size:13.5px; color:var(--steel); margin-bottom:24px;
+}
+.plan-card.featured .plan-audience{color:rgba(244,240,233,.6);}
+
+.plan-price{
+  display:flex; align-items:baseline; gap:8px; margin-bottom:6px;
+}
+.plan-price .amount{
+  font-family:'Anton', sans-serif; font-size:50px; line-height:1;
+}
+.plan-price .currency{font-size:18px; font-weight:700; color:var(--steel);}
+.plan-card.featured .plan-price .currency{color:rgba(244,240,233,.6);}
+.plan-price .period{font-size:14px; color:var(--steel); font-weight:600;}
+.plan-card.featured .plan-price .period{color:rgba(244,240,233,.6);}
+.plan-billing{
+  font-size:12.5px; color:var(--steel-soft); margin-bottom:28px;
+}
+.plan-card.featured .plan-billing{color:rgba(244,240,233,.45);}
+
+.plan-features{
+  list-style:none; display:flex; flex-direction:column; gap:12px;
+  margin-bottom:32px; flex-grow:1;
+}
+.plan-features li{
+  display:flex; align-items:flex-start; gap:10px;
+  font-size:14px;
+}
+.plan-features li svg{
+  flex-shrink:0; width:17px; height:17px; margin-top:1px;
+  stroke:var(--red); fill:none; stroke-width:2.6;
+}
+.plan-card.featured .plan-features li svg{stroke:#FF8A8F;}
+.plan-card .btn{width:100%;}
+
+.plan-card.featured .btn-primary{
+  background:var(--red);
+}
+
+/* ----------------------------------------------------------
+   FAQ accordion
+---------------------------------------------------------- */
+.faq-list{max-width:820px; margin:0 auto;}
+.faq-item{
+  border-top:1px solid var(--line);
+}
+.faq-item:last-child{border-bottom:1px solid var(--line);}
+.faq-q{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:20px;
+  width:100%; text-align:left;
+  background:none; border:none; cursor:pointer;
+  padding:24px 0;
+  font-family:'Inter', sans-serif;
+  font-size:17px; font-weight:700; color:var(--ink);
+}
+.faq-q .plus{
+  flex-shrink:0;
+  width:28px; height:28px; border-radius:50%;
+  border:1.5px solid var(--line-strong);
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  transition:transform .3s var(--ease), border-color .3s var(--ease), background .3s var(--ease);
+}
+.faq-q .plus::before, .faq-q .plus::after{
+  content:''; position:absolute;
+  background:var(--ink);
+  transition:background .3s var(--ease);
+}
+.faq-q .plus::before{width:11px; height:1.6px;}
+.faq-q .plus::after{width:1.6px; height:11px;}
+.faq-item.open .faq-q .plus{transform:rotate(135deg); background:var(--red); border-color:var(--red);}
+.faq-item.open .faq-q .plus::before, .faq-item.open .faq-q .plus::after{background:#fff;}
+
+.faq-a{
+  max-height:0; overflow:hidden;
+  transition:max-height .35s var(--ease);
+}
+.faq-a-inner{
+  padding-bottom:24px; padding-right:48px;
+  font-size:14.5px; color:var(--steel);
+}
+
+/* ----------------------------------------------------------
+   CTA banner
+---------------------------------------------------------- */
+.cta-banner{
+  position:relative;
+  border-radius:var(--radius-l);
+  background:linear-gradient(135deg, var(--ink) 0%, #1F2429 100%);
+  color:var(--paper);
+  padding:72px 56px;
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:40px; flex-wrap:wrap;
+}
+.cta-banner::before{
+  content:'';
+  position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 2px, transparent 2px 40px);
+}
+.cta-banner::after{
+  content:'';
+  position:absolute; right:-120px; top:-120px;
+  width:340px; height:340px; border-radius:50%;
+  background:radial-gradient(circle, rgba(200,32,47,.4), transparent 70%);
+}
+.cta-content{position:relative; z-index:1; max-width:560px;}
+.cta-content h2{font-size:clamp(28px, 4vw, 44px); margin-bottom:14px;}
+.cta-content p{font-size:15px; color:rgba(244,240,233,.6);}
+.cta-actions{position:relative; z-index:1; display:flex; gap:14px; flex-wrap:wrap;}
+
+/* ----------------------------------------------------------
+   Footer
+---------------------------------------------------------- */
+.footer{
+  background:var(--ink); color:var(--paper);
+  padding:72px 0 28px;
+}
+.footer-grid{
+  display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr;
+  gap:40px; padding-bottom:48px;
+  border-bottom:1px solid rgba(244,240,233,.1);
+}
+@media (max-width: 860px){
+  .footer-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width: 540px){
+  .footer-grid{grid-template-columns:1fr;}
+}
+.footer-brand{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+.footer-brand img{height:34px;}
+.footer-brand-name{font-family:'Anton', sans-serif; font-size:17px; letter-spacing:.04em;}
+.footer-col p{font-size:14px; color:rgba(244,240,233,.55); max-width:280px;}
+.footer-col h4{
+  font-size:12px; font-weight:800; letter-spacing:.16em;
+  text-transform:uppercase; color:rgba(244,240,233,.4);
+  margin-bottom:18px;
+}
+.footer-col ul{list-style:none; display:flex; flex-direction:column; gap:11px;}
+.footer-col a{
+  font-size:14px; color:rgba(244,240,233,.75); text-decoration:none;
+  transition:color .2s;
+}
+.footer-col a:hover{color:#fff;}
+.footer-bottom{
+  display:flex; justify-content:space-between; align-items:center;
+  padding-top:28px; flex-wrap:wrap; gap:12px;
+  font-size:12.5px; color:rgba(244,240,233,.4);
+}
+
+/* ----------------------------------------------------------
+   Reveal-on-scroll
+---------------------------------------------------------- */
+.reveal{
+  opacity:0; transform:translateY(24px);
+  transition:opacity .7s var(--ease), transform .7s var(--ease);
+}
+.reveal.in{opacity:1; transform:translateY(0);}
+
+/* ----------------------------------------------------------
+   Small badges used inline
+---------------------------------------------------------- */
+.kbd{
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px; font-weight:600;
+  background:var(--paper-deep); border:1px solid var(--line);
+  border-radius:6px; padding:2px 7px;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#top" class="brand">
+      <img src="data:image/png;base64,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1TJXV7X/APnEZDm7PMgJJHmBt5KztprWXG10twjimiZUwslbHNGWSMDgDwuaeYcN9iD0K5SI3kFcaCqr9Om5rh+RWbMqemvN5qbnb8ix2idUOeyYtdtxNBLJG8PDzB5H5TlXZ2+yma8ZRXXObNJMem9GFnOUENqSQ1/fODORa0kt23A3Gy3HspTJGDWHaloa+46HX2jtlBVV9U91MWQUsTpJHbVEZOzWgk7AE/IsG06utqosztMsc+utY98ohbFeaWV1FvIODilBaAGt333PTbfwViFHzpkYH8VWjBMJ1WdimW12MZjcscqvh+5S0dpqLbEIqk96S1/eSN4wHjoRy6HorMImSTWvZut9NQaYwcNJfKW41NVNU3Zt4iLKk1r3byudyAIJ24S3kRt47rscl07de8gqLuM4zG29/wAP/ktBcu6gZwtA9VvCdt9tz7SVnKhUnFT3M1vcVLeXFTeHsYFBpoYiD9sHPpP07wD/AMC7Glwkwf8Atdlkv/WXLf8A4VlilVVKK7DNLULiW8vJfY6qjsxptv8AC11m2/pani/3LtApRXSwa05ym8sIiKShClFCAIpRAEREAREQEKVClAEUIgJREQBERAEREAREQBERAEREAUKUQBERAERQgJREQBEUICUUKUAREQBQiICVClQgClEQBERAQpREAREQBERAERQgJUKUQBERAEREBClFCAlERAf/2Q==" alt="Logo GymPro Manager">
+      <span class="brand-name">GYM<span>PRO</span> MANAGER</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#modules">Modules</a>
+      <a href="#guide">Guide de démarrage</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#guide" class="btn btn-ghost btn-sm">Voir le guide</a>
+      <a href="#contact" class="btn btn-primary btn-sm">Nous contacter</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Logiciel desktop tout-en-un pour salles de sport</div>
+      <h1 class="display">
+        Gérez votre <span class="accent">salle</span><br>
+        comme une <span class="outline">équipe</span><br>
+        de champions.
+      </h1>
+      <p class="hero-sub">
+        Membres, abonnements, paiements, planning, coachs, boutique, paie, communication...
+        GymPro Manager regroupe tous les outils de gestion de votre salle de sport
+        dans une seule application, rapide et installée sur votre poste.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Nous contacter</a>
+        <a href="#modules" class="btn btn-ghost">Explorer les modules</a>
+      </div>
+      <div class="hero-note">Application desktop · Fonctionne hors connexion · Données stockées localement</div>
+    </div>
+
+    <div class="scoreboard reveal">
+      <div class="scoreboard-head">
+        <span class="tag">Tableau de bord — Aperçu</span>
+        <span class="live"><span class="dot"></span> En direct</span>
+      </div>
+      <div class="scoreboard-grid">
+        <div class="score-cell">
+          <div class="num">38<span class="unit">modules</span></div>
+          <div class="label">Pages métier intégrées</div>
+        </div>
+        <div class="score-cell">
+          <div class="num">6<span class="unit">univers</span></div>
+          <div class="label">Accueil · Clients · Planning · Finance · Équipe · Admin</div>
+        </div>
+        <div class="score-cell accent wide">
+          <div class="num">1<span class="unit">app</span></div>
+          <div class="label">Pour piloter membres, finances, équipe et planning</div>
+        </div>
+        <div class="score-cell">
+          <div class="num">100<span class="unit">% TND</span></div>
+          <div class="label">Devise et formats adaptés à la Tunisie</div>
+        </div>
+        <div class="score-cell">
+          <div class="num">QR<span class="unit">+ web</span></div>
+          <div class="label">Check-in mobile et cartes digitales</div>
+        </div>
+      </div>
+      <div class="scoreboard-foot">
+        <span class="mono">v1.0.0 · GymPro Manager</span>
+        <span class="mono">SQLite · WAL · FK ON</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MARQUEE ================= -->
+<div class="marquee">
+  <div class="marquee-track" id="marqueeTrack">
+    <!-- duplicated via JS for seamless loop -->
+  </div>
+</div>
+
+<!-- ================= TRUST / HOW IT WORKS ================= -->
+<section class="section tight" id="fonctionnalites">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Comment ça fonctionne</div>
+      <h2>Une seule app, installée sur votre poste, prête à l'emploi.</h2>
+      <p>Pas d'abonnement cloud obligatoire, pas de dépendance internet pour travailler au quotidien.
+        Vos données restent chez vous, dans une base locale fiable, avec sauvegardes intégrées.</p>
+    </div>
+
+    <div class="process reveal">
+      <div class="process-step">
+        <div class="step-num display">01</div>
+        <h3>Installation</h3>
+        <p>Installez l'application sur le poste de votre accueil. La base de données est créée automatiquement, sans configuration technique.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num display">02</div>
+        <h3>Création du compte admin</h3>
+        <p>Au premier lancement, créez votre compte administrateur depuis l'écran de connexion — aucun identifiant par défaut livré.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num display">03</div>
+        <h3>Configuration de la salle</h3>
+        <p>Renseignez le nom de votre salle, vos formules d'abonnement, vos services, vos salles et vos coachs en quelques écrans.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num display">04</div>
+        <h3>Au quotidien</h3>
+        <p>Inscrivez vos membres, encaissez les paiements, gérez le planning, suivez la caisse et communiquez avec vos clients.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SPOTLIGHTS ================= -->
+<section class="section alt-bg">
+  <div class="container">
+
+    <div class="section-head reveal">
+      <div class="section-tag">Fonctionnalités phares</div>
+      <h2>Ce que GymPro Manager change vraiment au quotidien</h2>
+      <p>Quatre piliers conçus pour les salles de sport tunisiennes : gestion des membres,
+        planning intelligent, finances claires et communication automatisée.</p>
+    </div>
+
+    <!-- Spotlight 1: Members & subscriptions -->
+    <div class="spotlight reveal">
+      <div>
+        <div class="spotlight-num mono">01 — GESTION DES MEMBRES</div>
+        <h3>Chaque membre, son parcours, son historique.</h3>
+        <p>Fiches membres complètes avec coordonnées, objectifs, photo, statut d'abonnement
+          et historique de paiements. Suivez en un coup d'œil qui est actif, qui arrive à
+          échéance et qui a un reste à payer.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Fiche membre : coordonnées, CIN, objectif, consentements email/WhatsApp</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Abonnements liés à des formules personnalisables (durée, prix, description)</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Suivi automatique : actif, expiré, reste à payer</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Cartes digitales avec QR code pour le contrôle d'accès</li>
+        </ul>
+      </div>
+      <div class="visual-card">
+        <div class="visual-card-inner">
+          <div class="fake-window-head"><span></span><span></span><span></span></div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">SM</div>
+              <div>
+                <div class="fake-name">Sarra Mansour</div>
+                <div class="fake-sub">Abonnement annuel — expire le 12/03/2027</div>
+              </div>
+            </div>
+            <span class="fake-badge green">Actif</span>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">KB</div>
+              <div>
+                <div class="fake-name">Karim Ben Salah</div>
+                <div class="fake-sub">Abonnement 3 mois — reste à payer : 50 TND</div>
+              </div>
+            </div>
+            <span class="fake-badge amber">À relancer</span>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">YT</div>
+              <div>
+                <div class="fake-name">Yasmine Trabelsi</div>
+                <div class="fake-sub">Abonnement 1 mois — expiré il y a 4 jours</div>
+              </div>
+            </div>
+            <span class="fake-badge red">Expiré</span>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">+24</div>
+              <div>
+                <div class="fake-name">Tous les membres</div>
+                <div class="fake-sub">Recherche, filtres par statut, export</div>
+              </div>
+            </div>
+            <span class="fake-badge green">Voir tout</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spotlight 2: Planning -->
+    <div class="spotlight reverse reveal">
+      <div>
+        <div class="spotlight-num mono">02 — PLANNING & RÉSERVATIONS</div>
+        <h3>Coachs, salles et séances synchronisés.</h3>
+        <p>Programmez vos cours collectifs et séances de coaching privé, attribuez une salle
+          et un coach, suivez les réservations et la liste d'attente en temps réel.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Planning hebdomadaire par coach et par salle</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Réservations membres avec capacité et liste d'attente</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Services configurables : durée, tarif, catégorie</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Gestion des salles avec capacité et zones</li>
+        </ul>
+      </div>
+      <div class="visual-card">
+        <div class="visual-card-inner">
+          <div class="fake-window-head"><span></span><span></span><span></span></div>
+          <div class="calendar-grid">
+            <div class="cal-cell">L</div><div class="cal-cell">M</div><div class="cal-cell">M</div>
+            <div class="cal-cell">J</div><div class="cal-cell">V</div><div class="cal-cell">S</div><div class="cal-cell">D</div>
+            <div class="cal-cell mid">8h</div><div class="cal-cell busy">8h</div><div class="cal-cell">8h</div>
+            <div class="cal-cell busy">8h</div><div class="cal-cell">8h</div><div class="cal-cell mid">8h</div><div class="cal-cell">—</div>
+            <div class="cal-cell">10h</div><div class="cal-cell">10h</div><div class="cal-cell busy">10h</div>
+            <div class="cal-cell">10h</div><div class="cal-cell busy">10h</div><div class="cal-cell busy">10h</div><div class="cal-cell">—</div>
+            <div class="cal-cell mid">18h</div><div class="cal-cell busy">18h</div><div class="cal-cell busy">18h</div>
+            <div class="cal-cell mid">18h</div><div class="cal-cell busy">18h</div><div class="cal-cell">—</div><div class="cal-cell">—</div>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">CT</div>
+              <div>
+                <div class="fake-name">Cross Training — 8h00</div>
+                <div class="fake-sub">Coach Karim · Salle principale · 8/10 places</div>
+              </div>
+            </div>
+            <span class="fake-badge green">Confirmé</span>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">PT</div>
+              <div>
+                <div class="fake-name">Coaching privé — 18h00</div>
+                <div class="fake-sub">Coach Walid · Espace premium · Liste d'attente : 1</div>
+              </div>
+            </div>
+            <span class="fake-badge amber">Complet</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spotlight 3: Finance -->
+    <div class="spotlight reveal">
+      <div>
+        <div class="spotlight-num mono">03 — FINANCES & BOUTIQUE</div>
+        <h3>Caisse, dépenses, boutique et factures réunis.</h3>
+        <p>Encaissez les paiements, suivez vos dépenses, gérez le stock de votre boutique
+          (boissons, compléments, accessoires) et générez des factures pour chaque transaction.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Paiements multi-méthodes : espèces, carte, virement</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Factures automatiques liées aux paiements</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Boutique avec ventes, stock et mouvements de stock</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Suivi des dépenses par catégorie (loyer, électricité, équipement...)</li>
+        </ul>
+      </div>
+      <div class="visual-card">
+        <div class="visual-card-inner">
+          <div class="fake-window-head"><span></span><span></span><span></span></div>
+          <div class="bar-chart">
+            <div class="bar" style="height:45%"><span>1.2k</span></div>
+            <div class="bar alt" style="height:30%"><span>0.8k</span></div>
+            <div class="bar" style="height:70%"><span>2.1k</span></div>
+            <div class="bar alt" style="height:55%"><span>1.6k</span></div>
+            <div class="bar" style="height:90%"><span>2.8k</span></div>
+            <div class="bar alt" style="height:40%"><span>1.1k</span></div>
+            <div class="bar" style="height:65%"><span>1.9k</span></div>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">€</div>
+              <div>
+                <div class="fake-name">Recettes du mois</div>
+                <div class="fake-sub">Abonnements + boutique + services</div>
+              </div>
+            </div>
+            <span class="fake-badge green">+ 11 500 TND</span>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">−</div>
+              <div>
+                <div class="fake-name">Dépenses du mois</div>
+                <div class="fake-sub">Loyer, électricité, maintenance, fournitures</div>
+              </div>
+            </div>
+            <span class="fake-badge red">− 3 650 TND</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spotlight 4: Communication -->
+    <div class="spotlight reverse reveal">
+      <div>
+        <div class="spotlight-num mono">04 — COMMUNICATION CRM</div>
+        <h3>Relancez vos membres sans y penser.</h3>
+        <p>Envoyez des emails et messages WhatsApp personnalisés à partir de modèles prêts
+          à l'emploi : rappels de renouvellement, relances de paiement, messages de motivation
+          ou promotions ciblées.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Modèles prêts à l'emploi (renouvellement, paiement, motivation, promo)</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Envoi d'emails groupés avec pièces jointes</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Messages WhatsApp pré-remplis, prêts à envoyer</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Historique complet des communications envoyées</li>
+        </ul>
+      </div>
+      <div class="visual-card">
+        <div class="visual-card-inner">
+          <div class="fake-window-head"><span></span><span></span><span></span></div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">✉</div>
+              <div>
+                <div class="fake-name">Rappel concernant votre abonnement</div>
+                <div class="fake-sub">Envoyé à 18 membres · Canal : Email</div>
+              </div>
+            </div>
+            <span class="fake-badge green">Envoyé</span>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">💬</div>
+              <div>
+                <div class="fake-name">On vous attend à la salle 💪</div>
+                <div class="fake-sub">12 messages WhatsApp préparés</div>
+              </div>
+            </div>
+            <span class="fake-badge amber">À envoyer</span>
+          </div>
+          <div class="fake-row">
+            <div class="fake-left">
+              <div class="fake-avatar">📄</div>
+              <div>
+                <div class="fake-name">Reste à payer — Pack VIP</div>
+                <div class="fake-sub">Modèle automatique avec variables {first_name}, {plan_name}</div>
+              </div>
+            </div>
+            <span class="fake-badge green">Modèle actif</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= MODULES ================= -->
+<section class="section" id="modules">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">38 modules</div>
+      <h2>Le plan complet de l'application, organisé comme votre salle.</h2>
+      <p>Chaque module correspond à un écran de l'application, organisé en 6 univers — exactement
+        comme dans le menu de navigation de GymPro Manager.</p>
+    </div>
+
+    <div class="module-groups">
+
+      <!-- GROUP: Accueil -->
+      <div class="reveal">
+        <div class="module-group-head">
+          <h3 class="display">Accueil</h3>
+          <div class="module-group-line"></div>
+          <span class="group-count">5 modules</span>
+        </div>
+        <div class="module-grid">
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></div>
+              <span class="module-id">M-01</span>
+            </div>
+            <h4>Dashboard</h4>
+            <p>Vue d'ensemble de votre salle : membres actifs, recettes, occupation des séances et alertes du jour en un seul écran.</p>
+            <div class="module-tags"><span>KPI</span><span>Temps réel</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></div>
+              <span class="module-id">M-02</span>
+            </div>
+            <h4>Analytics</h4>
+            <p>Statistiques détaillées sur la fréquentation, les revenus, les abonnements vendus et les performances par période.</p>
+            <div class="module-tags"><span>Graphiques</span><span>Tendances</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+              <span class="module-id">M-03</span>
+            </div>
+            <h4>CRM</h4>
+            <p>Vue centrée client : segmentation des membres, suivi de la relation et historique des interactions.</p>
+            <div class="module-tags"><span>Segments</span><span>Historique</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+              <span class="module-id">M-04</span>
+            </div>
+            <h4>Notifications</h4>
+            <p>Centre de notifications internes : abonnements arrivant à échéance, stocks bas, tâches en attente.</p>
+            <div class="module-tags"><span>Alertes internes</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></div>
+              <span class="module-id">M-05</span>
+            </div>
+            <h4>Rapports</h4>
+            <p>Génération de rapports d'activité prêts à imprimer ou exporter pour le suivi de gestion mensuel.</p>
+            <div class="module-tags"><span>Export</span><span>Impression</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GROUP: Gestion clients -->
+      <div class="reveal">
+        <div class="module-group-head">
+          <h3 class="display">Gestion clients</h3>
+          <div class="module-group-line"></div>
+          <span class="group-count">6 modules</span>
+        </div>
+        <div class="module-grid">
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <span class="module-id">M-06</span>
+            </div>
+            <h4>Membres</h4>
+            <p>Fiches complètes : identité, contact, objectif, photo, statut, consentements de communication et historique.</p>
+            <div class="module-tags"><span>Fiches</span><span>Photos</span><span>Recherche</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div>
+              <span class="module-id">M-07</span>
+            </div>
+            <h4>Abonnements</h4>
+            <p>Formules personnalisables (durée, prix, description) et suivi du statut de chaque membre : actif, expiré, en cours.</p>
+            <div class="module-tags"><span>Formules</span><span>Statuts</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+              <span class="module-id">M-08</span>
+            </div>
+            <h4>Paiements</h4>
+            <p>Encaissement par espèces, carte ou virement, avec calcul automatique du reste à payer et factures associées.</p>
+            <div class="module-tags"><span>Multi-méthodes</span><span>Factures liées</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <span class="module-id">M-09</span>
+            </div>
+            <h4>Check-in</h4>
+            <p>Enregistrement des présences par carte digitale, QR code ou saisie manuelle, avec contrôle d'accès selon l'abonnement.</p>
+            <div class="module-tags"><span>QR code</span><span>Accès</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+              <span class="module-id">M-10</span>
+            </div>
+            <h4>Communication</h4>
+            <p>Envoi d'emails et de messages WhatsApp à partir de modèles, en masse ou individuellement, avec historique.</p>
+            <div class="module-tags"><span>Email</span><span>WhatsApp</span><span>Modèles</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+              <span class="module-id">M-11</span>
+            </div>
+            <h4>Alertes</h4>
+            <p>Vue centralisée des situations à traiter : abonnements expirés, paiements en attente, stocks critiques.</p>
+            <div class="module-tags"><span>Priorisation</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GROUP: Planning -->
+      <div class="reveal">
+        <div class="module-group-head">
+          <h3 class="display">Planning</h3>
+          <div class="module-group-line"></div>
+          <span class="group-count">7 modules</span>
+        </div>
+        <div class="module-grid">
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div>
+              <span class="module-id">M-12</span>
+            </div>
+            <h4>Coachs</h4>
+            <p>Fiches coachs : spécialité, taux horaire, coordonnées, photo et historique des séances animées.</p>
+            <div class="module-tags"><span>Spécialités</span><span>Tarifs</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+              <span class="module-id">M-13</span>
+            </div>
+            <h4>Salles</h4>
+            <p>Gestion des espaces de la salle : capacité, zone, statut, attribution aux séances programmées.</p>
+            <div class="module-tags"><span>Capacité</span><span>Zones</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>
+              <span class="module-id">M-14</span>
+            </div>
+            <h4>Planning</h4>
+            <p>Vue calendaire des séances : cours collectifs, coaching privé, avec coach, salle et capacité.</p>
+            <div class="module-tags"><span>Calendrier</span><span>Capacité</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/><path d="M12 11v6"/></svg></div>
+              <span class="module-id">M-15</span>
+            </div>
+            <h4>Planning coachs</h4>
+            <p>Vue hebdomadaire dédiée à la disponibilité et la charge de chaque coach.</p>
+            <div class="module-tags"><span>Vue hebdo</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+              <span class="module-id">M-16</span>
+            </div>
+            <h4>Réservations</h4>
+            <p>Réservations de séances par les membres, avec gestion de la capacité et liste d'attente automatique.</p>
+            <div class="module-tags"><span>Liste d'attente</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg></div>
+              <span class="module-id">M-17</span>
+            </div>
+            <h4>Services</h4>
+            <p>Catalogue des services proposés (coaching, cours collectifs, premium) avec durée, prix et description.</p>
+            <div class="module-tags"><span>Catalogue</span><span>Tarification</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
+              <span class="module-id">M-18</span>
+            </div>
+            <h4>Accès services</h4>
+            <p>Contrôle des droits d'accès aux services premium selon le plan d'abonnement du membre.</p>
+            <div class="module-tags"><span>Droits d'accès</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GROUP: Finance & stock -->
+      <div class="reveal">
+        <div class="module-group-head">
+          <h3 class="display">Finance &amp; stock</h3>
+          <div class="module-group-line"></div>
+          <span class="group-count">4 modules</span>
+        </div>
+        <div class="module-grid">
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+              <span class="module-id">M-19</span>
+            </div>
+            <h4>Boutique</h4>
+            <p>Vente de produits (boissons, compléments, accessoires) avec gestion du stock et seuils d'alerte.</p>
+            <div class="module-tags"><span>Stock</span><span>Ventes</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 14h2"/></svg></div>
+              <span class="module-id">M-20</span>
+            </div>
+            <h4>Caisse</h4>
+            <p>Suivi de la caisse journalière et clôtures, pour réconcilier les encaissements avec le réel.</p>
+            <div class="module-tags"><span>Clôtures</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+              <span class="module-id">M-21</span>
+            </div>
+            <h4>Dépenses</h4>
+            <p>Suivi des charges par catégorie : loyer, électricité, maintenance, marketing, équipement.</p>
+            <div class="module-tags"><span>Catégories</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+              <span class="module-id">M-22</span>
+            </div>
+            <h4>Factures</h4>
+            <p>Génération et historique des factures liées aux paiements, prêtes à imprimer ou exporter.</p>
+            <div class="module-tags"><span>PDF</span><span>Historique</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GROUP: Équipe -->
+      <div class="reveal">
+        <div class="module-group-head">
+          <h3 class="display">Équipe</h3>
+          <div class="module-group-line"></div>
+          <span class="group-count">6 modules</span>
+        </div>
+        <div class="module-grid">
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <span class="module-id">M-23</span>
+            </div>
+            <h4>Staff</h4>
+            <p>Fiches du personnel : rôle (coach, secrétaire, manager, entretien...), type de contrat et rémunération.</p>
+            <div class="module-tags"><span>Rôles</span><span>Contrats</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <span class="module-id">M-24</span>
+            </div>
+            <h4>Présence staff</h4>
+            <p>Pointage entrée/sortie du personnel avec calcul automatique des heures travaillées.</p>
+            <div class="module-tags"><span>Pointage</span><span>Heures</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M12 14v4"/><path d="M10 16h4"/></svg></div>
+              <span class="module-id">M-25</span>
+            </div>
+            <h4>Congés</h4>
+            <p>Demandes et validation des congés du personnel, avec suivi du statut de chaque demande.</p>
+            <div class="module-tags"><span>Validation</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 14h2"/><path d="M12 14h6"/></svg></div>
+              <span class="module-id">M-26</span>
+            </div>
+            <h4>Paie</h4>
+            <p>Calcul de la paie selon le type de contrat : salaire fixe, taux horaire, commission, primes et déductions.</p>
+            <div class="module-tags"><span>Fixe</span><span>Horaire</span><span>Commission</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+              <span class="module-id">M-27</span>
+            </div>
+            <h4>Tâches</h4>
+            <p>Attribution et suivi des tâches du personnel avec priorité, échéance et statut d'avancement.</p>
+            <div class="module-tags"><span>Priorités</span><span>Échéances</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
+              <span class="module-id">M-28</span>
+            </div>
+            <h4>Programmes coaching</h4>
+            <p>Création de programmes d'entraînement personnalisés par membre, avec exercices, séries, répétitions et suivi des mesures corporelles.</p>
+            <div class="module-tags"><span>Exercices</span><span>Mesures</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GROUP: Administration -->
+      <div class="reveal">
+        <div class="module-group-head">
+          <h3 class="display">Administration</h3>
+          <div class="module-group-line"></div>
+          <span class="group-count">6 modules</span>
+        </div>
+        <div class="module-grid">
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+              <span class="module-id">M-29</span>
+            </div>
+            <h4>Paramètres Pro</h4>
+            <p>Configuration avancée : SMTP email, WhatsApp, licence, options de la salle.</p>
+            <div class="module-tags"><span>SMTP</span><span>Licence</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+              <span class="module-id">M-30</span>
+            </div>
+            <h4>Backup Pro</h4>
+            <p>Sauvegardes et restauration de la base de données, pour protéger vos données en toute sécurité.</p>
+            <div class="module-tags"><span>Sauvegarde</span><span>Restauration</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+              <span class="module-id">M-31</span>
+            </div>
+            <h4>Maintenance</h4>
+            <p>Outils de diagnostic et de maintenance de la base de données et de l'application.</p>
+            <div class="module-tags"><span>Diagnostic</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div>
+              <span class="module-id">M-32</span>
+            </div>
+            <h4>Utilisateurs</h4>
+            <p>Gestion des comptes accédant à l'application, avec rôles administrateur et secrétaire.</p>
+            <div class="module-tags"><span>Rôles</span><span>Accès</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="12" cy="15" r="2"/></svg></div>
+              <span class="module-id">M-33</span>
+            </div>
+            <h4>Historique</h4>
+            <p>Journal d'audit de toutes les actions importantes effectuées dans l'application.</p>
+            <div class="module-tags"><span>Audit</span><span>Traçabilité</span></div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-icon"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></div>
+              <span class="module-id">M-34</span>
+            </div>
+            <h4>Paramètres</h4>
+            <p>Informations générales de la salle : nom, coordonnées, devise, message de pied de reçu.</p>
+            <div class="module-tags"><span>Identité salle</span></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXTRA SPECS STRIP ================= -->
+<section class="section tight dark-bg">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Sous le capot</div>
+      <h2 style="color:var(--paper);">Conçu pour tourner localement, sans surprise.</h2>
+      <p class="steel-on-dark">GymPro Manager est une application desktop construite pour la fiabilité :
+        base de données locale robuste, sauvegardes intégrées et sécurité des comptes.</p>
+    </div>
+    <div class="process reveal" style="background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.08);">
+      <div class="process-step" style="border-color:rgba(255,255,255,.08);">
+        <div class="step-num display" style="color:rgba(255,255,255,.15);">DB</div>
+        <h3 style="color:var(--paper);">Base de données locale</h3>
+        <p class="steel-on-dark">Stockage SQLite avec contraintes d'intégrité actives et mode WAL pour des écritures fiables, même multi-fenêtres.</p>
+      </div>
+      <div class="process-step" style="border-color:rgba(255,255,255,.08);">
+        <div class="step-num display" style="color:rgba(255,255,255,.15);">SEC</div>
+        <h3 style="color:var(--paper);">Comptes &amp; rôles</h3>
+        <p class="steel-on-dark">Comptes administrateur et secrétaire, mots de passe chiffrés, journal d'audit des actions sensibles.</p>
+      </div>
+      <div class="process-step" style="border-color:rgba(255,255,255,.08);">
+        <div class="step-num display" style="color:rgba(255,255,255,.15);">QR</div>
+        <h3 style="color:var(--paper);">Cartes &amp; check-in</h3>
+        <p class="steel-on-dark">Cartes digitales avec QR code par membre, pour un contrôle d'accès rapide à l'entrée.</p>
+      </div>
+      <div class="process-step" style="border-color:rgba(255,255,255,.08);">
+        <div class="step-num display" style="color:rgba(255,255,255,.15);">BAK</div>
+        <h3 style="color:var(--paper);">Sauvegardes</h3>
+        <p class="steel-on-dark">Sauvegarde et restauration intégrées pour protéger vos données en cas d'incident.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GUIDE D'UTILISATION ================= -->
+<section class="section alt-bg" id="guide">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Guide de démarrage</div>
+      <h2>De l'installation à votre premier mois d'activité</h2>
+      <p>Suivez ces étapes dans l'ordre lors de votre première utilisation. Comptez environ
+        30 à 45 minutes pour une configuration complète de votre salle.</p>
+    </div>
+
+    <div class="guide-list reveal">
+
+      <div class="guide-item">
+        <div class="guide-num display">01</div>
+        <div class="guide-body">
+          <h4>Installer l'application et créer le compte administrateur</h4>
+          <p>Lancez l'installateur sur le poste de votre accueil. Au premier démarrage, aucun compte
+            n'est préconfiguré : créez votre compte administrateur directement depuis l'écran de
+            connexion (nom, email, mot de passe).</p>
+          <div class="guide-meta">
+            <span>Écran : Connexion</span>
+            <span class="path">Premier lancement</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">02</div>
+        <div class="guide-body">
+          <h4>Configurer les informations de votre salle</h4>
+          <p>Renseignez le nom de la salle, les coordonnées, la devise (TND par défaut) et le
+            message affiché en pied de reçu. Ces informations apparaissent sur vos factures et
+            communications.</p>
+          <div class="guide-meta">
+            <span>Module : Paramètres</span>
+            <span class="path">Administration → Paramètres</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">03</div>
+        <div class="guide-body">
+          <h4>Créer vos formules d'abonnement et services</h4>
+          <p>Des formules par défaut sont proposées (séance unique, abonnement mensuel, trimestriel,
+            semestriel, annuel, pack VIP). Ajustez les prix et durées, puis configurez vos services
+            (coaching privé, cours collectifs...) avec leur tarif et durée.</p>
+          <div class="guide-meta">
+            <span>Module : Abonnements</span>
+            <span>Module : Services</span>
+            <span class="path">Gestion clients / Planning</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">04</div>
+        <div class="guide-body">
+          <h4>Ajouter vos salles, coachs et personnel</h4>
+          <p>Déclarez les espaces de votre salle (salle principale, studio, espace coaching) avec
+            leur capacité. Créez les fiches de vos coachs (spécialité, tarif horaire) et de votre
+            personnel (rôle, type de contrat, salaire).</p>
+          <div class="guide-meta">
+            <span>Module : Salles</span>
+            <span>Module : Coachs</span>
+            <span>Module : Staff</span>
+            <span class="path">Planning / Équipe</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">05</div>
+        <div class="guide-body">
+          <h4>Importer ou créer vos premiers membres</h4>
+          <p>Créez les fiches de vos membres existants avec leurs coordonnées et leur abonnement
+            en cours. Chaque membre reçoit automatiquement une carte digitale avec QR code pour
+            le contrôle d'accès.</p>
+          <div class="guide-meta">
+            <span>Module : Membres</span>
+            <span class="path">Gestion clients → Membres</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">06</div>
+        <div class="guide-body">
+          <h4>Programmer votre planning de la semaine</h4>
+          <p>Créez vos séances récurrentes (cours collectifs, coaching privé) en attribuant un
+            coach, une salle et une capacité. Les membres peuvent ensuite réserver leur place et
+            sont automatiquement placés en liste d'attente si la séance est complète.</p>
+          <div class="guide-meta">
+            <span>Module : Planning</span>
+            <span>Module : Réservations</span>
+            <span class="path">Planning</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">07</div>
+        <div class="guide-body">
+          <h4>Configurer l'envoi d'emails (optionnel)</h4>
+          <p>Pour activer les relances automatiques par email, configurez votre adresse Gmail,
+            Outlook ou Yahoo dans les Paramètres Pro. Un guide intégré vous accompagne pour générer
+            le mot de passe d'application nécessaire, avec un bouton d'accès direct à la page
+            adéquate selon votre fournisseur. Vous pouvez tester l'envoi avant de l'activer.</p>
+          <div class="guide-meta">
+            <span>Module : Paramètres Pro</span>
+            <span>Module : Communication</span>
+            <span class="path">Administration → Paramètres Pro</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">08</div>
+        <div class="guide-body">
+          <h4>Lancer votre activité au quotidien</h4>
+          <p>Encaissez les paiements et générez les factures depuis le module Paiements, enregistrez
+            les présences via Check-in, suivez vos ventes en boutique et vos dépenses, et utilisez
+            le Dashboard chaque matin pour avoir une vue d'ensemble de la journée.</p>
+          <div class="guide-meta">
+            <span>Module : Paiements</span>
+            <span>Module : Check-in</span>
+            <span>Module : Dashboard</span>
+            <span class="path">Quotidien</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-num display">09</div>
+        <div class="guide-body">
+          <h4>Activer les sauvegardes régulières</h4>
+          <p>Programmez des sauvegardes régulières de votre base de données depuis le module
+            Backup Pro, et conservez une copie de votre base sur un support externe ou un service
+            de stockage en ligne.</p>
+          <div class="guide-meta">
+            <span>Module : Backup Pro</span>
+            <span class="path">Administration → Backup Pro</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="section alt-bg" id="contact">
+  <div class="container">
+    <div class="section-head center reveal" style="margin:0 auto 64px;">
+      <div class="section-tag">Contact</div>
+      <h2>Intéressé par GymPro Manager ?</h2>
+      <p>Contactez-nous pour obtenir une démonstration personnalisée ou plus d'informations sur l'application.</p>
+    </div>
+
+    <div class="reveal" style="max-width:520px; margin:0 auto; text-align:center;">
+      <div style="
+        background:var(--white);
+        border:1px solid var(--line);
+        border-radius:var(--radius-l);
+        padding:52px 44px;
+        box-shadow:var(--shadow-card);
+      ">
+        <div style="
+          width:64px; height:64px; border-radius:16px;
+          background:var(--red-glow); border:1px solid rgba(200,32,47,.2);
+          display:flex; align-items:center; justify-content:center;
+          margin:0 auto 28px;
+        ">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--red)" stroke-width="1.8">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </div>
+        <h3 style="font-size:22px; font-weight:800; margin-bottom:10px;">Écrivez-nous</h3>
+        <p style="font-size:15px; color:var(--steel); margin-bottom:28px;">
+          Notre équipe vous répond dans les meilleurs délais pour vous accompagner.
+        </p>
+        <a href="mailto:san3ahub@gmail.com" class="btn btn-primary" style="width:100%; justify-content:center; font-size:15px; padding:15px 28px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          san3ahub@gmail.com
+        </a>
+        <p style="font-size:12px; color:var(--steel-soft); margin-top:18px;">
+          Vous serez redirigé vers votre client email.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section alt-bg" id="faq">
+  <div class="container">
+    <div class="section-head center reveal" style="margin:0 auto 56px;">
+      <div class="section-tag">Questions fréquentes</div>
+      <h2>Tout ce que vous voulez savoir avant de commencer</h2>
+    </div>
+
+    <div class="faq-list reveal">
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Mes données sont-elles stockées en ligne ?
+          <span class="plus"></span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Non. GymPro Manager fonctionne avec une base de données locale installée sur votre
+            poste. Vos données vous appartiennent et restent sur votre machine. Vous pouvez
+            réaliser des sauvegardes régulières depuis le module Backup Pro pour les conserver
+            en lieu sûr.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Faut-il une connexion internet pour utiliser l'application ?
+          <span class="plus"></span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Non, l'utilisation quotidienne (membres, paiements, planning, caisse...) fonctionne
+            sans connexion. Une connexion internet est seulement nécessaire pour l'envoi d'emails
+            et l'ouverture des messages WhatsApp depuis l'application.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Comment fonctionne l'envoi d'emails et faut-il un mot de passe spécial ?
+          <span class="plus"></span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            L'envoi d'emails utilise votre propre adresse (Gmail, Outlook, Yahoo ou un serveur
+            personnalisé). La plupart des fournisseurs demandent un "mot de passe d'application"
+            plutôt que votre mot de passe habituel, pour des raisons de sécurité. L'application
+            inclut un guide pas-à-pas avec un bouton d'accès direct à la page de génération de
+            ce mot de passe, et un bouton "Tester l'envoi" pour vérifier la configuration.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Combien de personnes peuvent utiliser l'application en même temps ?
+          <span class="plus"></span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Chaque utilisateur dispose de son propre compte avec un rôle (administrateur
+            ou secrétaire). Contactez-nous pour connaître les options disponibles selon la taille
+            de votre salle.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Que se passe-t-il si je change d'ordinateur ?
+          <span class="plus"></span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Réalisez une sauvegarde de votre base de données depuis le module Backup Pro, puis
+            installez GymPro Manager sur le nouveau poste et restaurez votre sauvegarde. Toutes
+            vos données (membres, abonnements, historique...) sont conservées.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Puis-je personnaliser les formules d'abonnement et services proposés ?
+          <span class="plus"></span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Oui. Des formules par défaut sont proposées au premier lancement (séance unique,
+            abonnements mensuel, trimestriel, semestriel, annuel et Pack VIP), mais vous pouvez
+            les modifier, en ajouter de nouvelles ou en désactiver, ainsi que pour vos services
+            (coaching, cours collectifs, etc.).
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Comment se passe le support technique ?
+          <span class="plus"></span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Le support est disponible par email. Contactez-nous à san3ahub@gmail.com pour
+            toute question ou demande d'accompagnement à la mise en place.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="section tight">
+  <div class="container">
+    <div class="cta-banner reveal">
+      <div class="cta-content">
+        <h2 class="display">Prêt à découvrir GymPro Manager ?</h2>
+        <p>Contactez-nous pour une démonstration personnalisée et découvrez comment GymPro Manager
+          s'adapte à votre salle de sport.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="#contact" class="btn btn-primary">Nous contacter</a>
+        <a href="#guide" class="btn btn-ghost" style="border-color:rgba(244,240,233,.25); color:var(--paper);">Voir le guide</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <img src="data:image/png;base64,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1TJXV7X/APnEZDm7PMgJJHmBt5KztprWXG10twjimiZUwslbHNGWSMDgDwuaeYcN9iD0K5SI3kFcaCqr9Om5rh+RWbMqemvN5qbnb8ix2idUOeyYtdtxNBLJG8PDzB5H5TlXZ2+yma8ZRXXObNJMem9GFnOUENqSQ1/fODORa0kt23A3Gy3HspTJGDWHaloa+46HX2jtlBVV9U91MWQUsTpJHbVEZOzWgk7AE/IsG06utqosztMsc+utY98ohbFeaWV1FvIODilBaAGt333PTbfwViFHzpkYH8VWjBMJ1WdimW12MZjcscqvh+5S0dpqLbEIqk96S1/eSN4wHjoRy6HorMImSTWvZut9NQaYwcNJfKW41NVNU3Zt4iLKk1r3byudyAIJ24S3kRt47rscl07de8gqLuM4zG29/wAP/ktBcu6gZwtA9VvCdt9tz7SVnKhUnFT3M1vcVLeXFTeHsYFBpoYiD9sHPpP07wD/AMC7Glwkwf8Atdlkv/WXLf8A4VlilVVKK7DNLULiW8vJfY6qjsxptv8AC11m2/pani/3LtApRXSwa05ym8sIiKShClFCAIpRAEREAREQEKVClAEUIgJREQBERAEREAREQBERAEREAUKUQBERAERQgJREQBEUICUUKUAREQBQiICVClQgClEQBERAQpREAREQBERAERQgJUKUQBERAEREBClFCAlERAf/2Q==" alt="Logo GymPro Manager">
+          <span class="footer-brand-name">GYMPRO MANAGER</span>
+        </div>
+        <p>Le logiciel de gestion tout-en-un pour salles de sport : membres, planning,
+          finances, équipe et communication, dans une seule application desktop.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+          <li><a href="#modules">Modules</a></li>
+          <li><a href="#guide">Guide de démarrage</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Univers de l'app</h4>
+        <ul>
+          <li><a href="#modules">Accueil</a></li>
+          <li><a href="#modules">Gestion clients</a></li>
+          <li><a href="#modules">Planning</a></li>
+          <li><a href="#modules">Finance &amp; stock</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#guide">Guide d'installation</a></li>
+          <li><a href="mailto:san3ahub@gmail.com">Nous écrire</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GymPro Manager. Tous droits réservés.</span>
+      <span style="color:rgba(244,240,233,.55); font-size:12px;">Développé par <a href="mailto:san3ahub@gmail.com" style="color:var(--red); text-decoration:none; font-weight:700;">san3ahub</a></span>
+      <span class="mono">v1.0.0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ---------- Marquee content (built from module names) ----------
+(function(){
+  const items = [
+    "Membres", "Abonnements", "Paiements", "Check-in", "Communication CRM", "Planning",
+    "Coachs", "Salles", "Réservations", "Services", "Boutique", "Caisse", "Dépenses",
+    "Factures", "Staff", "Paie", "Programmes coaching", "Backup Pro", "Cartes QR", "Dashboard"
+  ];
+  const track = document.getElementById('marqueeTrack');
+  function build(){
+    let html = '';
+    items.forEach((it, i) => {
+      html += `<span class="marquee-item">${it}<span class="sep">/</span></span>`;
+    });
+    return html;
+  }
+  track.innerHTML = build() + build();
+})();
+
+// ---------- Reveal on scroll ----------
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        obs.unobserve(e.target);
+      }
+    });
+  }, {threshold: 0.12});
+  els.forEach(el => obs.observe(el));
+})();
+
+// ---------- FAQ accordion ----------
+(function(){
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(other => {
+        if(other !== item){
+          other.classList.remove('open');
+          other.querySelector('.faq-a').style.maxHeight = null;
+        }
+      });
+      if(isOpen){
+        item.classList.remove('open');
+        a.style.maxHeight = null;
+      } else {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
